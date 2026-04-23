@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议行动项跟进工具</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部筛选区 -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">会议行动项跟进</h1>
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label for="filter-assignee">负责人</label>
+                        <select id="filter-assignee" class="filter-select">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-status">状态</label>
+                        <select id="filter-status" class="filter-select">
+                            <option value="">全部</option>
+                            <option value="pending">未开始</option>
+                            <option value="in-progress">进行中</option>
+                            <option value="completed">已完成</option>
+                        </select>
+                    </div>
+                    <button id="new-action-btn" class="btn btn-primary">
+                        <span class="btn-icon">+</span> 新建行动项
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧列表区 -->
+            <section class="list-section" id="list-section">
+                <!-- 加载中状态 -->
+                <div class="loading-state hidden" id="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>加载中...</p>
+                </div>
+
+                <!-- 空数据状态 -->
+                <div class="empty-state hidden" id="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <h3>暂无行动项</h3>
+                    <p>点击"新建行动项"按钮创建第一个行动项</p>
+                </div>
+
+                <!-- 无筛选结果状态 -->
+                <div class="empty-state hidden" id="no-results-state">
+                    <div class="empty-icon">🔍</div>
+                    <h3>未找到匹配的行动项</h3>
+                    <p>尝试调整筛选条件</p>
+                </div>
+
+                <!-- 行动项列表 -->
+                <div class="action-list" id="action-list"></div>
+            </section>
+
+            <!-- 右侧编辑区 -->
+            <aside class="edit-section" id="edit-section">
+                <!-- 空编辑区 -->
+                <div class="empty-edit-state" id="empty-edit-state">
+                    <div class="empty-edit-icon">✏️</div>
+                    <h3>选择或新建行动项</h3>
+                    <p>点击列表中的行动项进行编辑，或新建一个行动项</p>
+                </div>
+
+                <!-- 编辑表单 -->
+                <form class="edit-form hidden" id="edit-form">
+                    <div class="form-header">
+                        <h2 class="form-title" id="form-title">新建行动项</h2>
+                        <button type="button" class="btn-close" id="btn-close-form">×</button>
+                    </div>
+
+                    <div class="form-content">
+                        <!-- 标题 -->
+                        <div class="form-group">
+                            <label for="input-title" class="form-label">
+                                标题 <span class="required">*</span>
+                            </label>
+                            <input type="text" id="input-title" class="form-input" placeholder="请输入行动项标题">
+                            <div class="form-error hidden" id="error-title">请输入标题</div>
+                        </div>
+
+                        <!-- 负责人 -->
+                        <div class="form-group">
+                            <label for="input-assignee" class="form-label">
+                                负责人 <span class="required">*</span>
+                            </label>
+                            <div class="input-with-suggestions">
+                                <input type="text" id="input-assignee" class="form-input" placeholder="请输入负责人姓名">
+                                <div class="suggestions hidden" id="assignee-suggestions"></div>
+                            </div>
+                            <div class="form-error hidden" id="error-assignee">请输入负责人</div>
+                        </div>
+
+                        <!-- 截止时间 -->
+                        <div class="form-group">
+                            <label for="input-deadline" class="form-label">
+                                截止时间 <span class="required">*</span>
+                            </label>
+                            <input type="date" id="input-deadline" class="form-input">
+                            <div class="form-error hidden" id="error-deadline">请选择截止时间</div>
+                        </div>
+
+                        <!-- 状态 -->
+                        <div class="form-group">
+                            <label for="input-status" class="form-label">状态</label>
+                            <select id="input-status" class="form-select">
+                                <option value="pending">未开始</option>
+                                <option value="in-progress">进行中</option>
+                                <option value="completed">已完成</option>
+                            </select>
+                        </div>
+
+                        <!-- 描述 -->
+                        <div class="form-group">
+                            <label for="input-description" class="form-label">描述</label>
+                            <textarea id="input-description" class="form-textarea" placeholder="可选：添加行动项的详细描述"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-footer">
+                        <button type="button" class="btn btn-secondary" id="btn-cancel">取消</button>
+                        <button type="button" class="btn btn-danger hidden" id="btn-delete">删除</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save">
+                            <span class="btn-text">保存</span>
+                            <span class="btn-loading hidden">
+                                <span class="spinner-small"></span> 保存中...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 保存失败提示 -->
+                <div class="toast hidden" id="save-error-toast">
+                    <span class="toast-icon">⚠️</span>
+                    <span class="toast-message">保存失败，请重试</span>
+                </div>
+
+                <!-- 保存成功提示 -->
+                <div class="toast toast-success hidden" id="save-success-toast">
+                    <span class="toast-icon">✓</span>
+                    <span class="toast-message">保存成功</span>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 删除确认弹窗 -->
+        <div class="modal-overlay hidden" id="delete-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 class="modal-title">确认删除</h3>
+                    <button type="button" class="btn-close" id="btn-close-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除这个行动项吗？此操作不可撤销。</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-delete">取消</button>
+                    <button type="button" class="btn btn-danger" id="btn-confirm-delete">确认删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
