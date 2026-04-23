@@ -145,10 +145,40 @@
                     <span class="toast-message">保存失败，请重试</span>
                 </div>
 
-                <!-- 保存成功提示 -->
-                <div class="toast toast-success hidden" id="save-success-toast">
+                <!-- 存储空间不足提示 -->
+                <div class="toast hidden" id="storage-full-toast">
+                    <span class="toast-icon">💾</span>
+                    <span class="toast-message">存储空间不足，请删除部分数据</span>
+                </div>
+
+                <!-- 数据损坏提示 -->
+                <div class="toast hidden" id="data-corrupted-toast">
+                    <span class="toast-icon">⚠️</span>
+                    <span class="toast-message">数据格式错误，已重置</span>
+                </div>
+
+                <!-- 新建成功提示 -->
+                <div class="toast toast-success hidden" id="create-success-toast">
                     <span class="toast-icon">✓</span>
-                    <span class="toast-message">保存成功</span>
+                    <span class="toast-message">新建行动项成功</span>
+                </div>
+
+                <!-- 编辑成功提示 -->
+                <div class="toast toast-success hidden" id="update-success-toast">
+                    <span class="toast-icon">✓</span>
+                    <span class="toast-message">修改行动项成功</span>
+                </div>
+
+                <!-- 删除成功提示 -->
+                <div class="toast toast-success hidden" id="delete-success-toast">
+                    <span class="toast-icon">✓</span>
+                    <span class="toast-message">删除行动项成功</span>
+                </div>
+
+                <!-- 状态切换成功提示 -->
+                <div class="toast toast-success hidden" id="status-change-toast">
+                    <span class="toast-icon">✓</span>
+                    <span class="toast-message">状态已更新</span>
                 </div>
             </aside>
         </main>
